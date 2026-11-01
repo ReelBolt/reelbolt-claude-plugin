@@ -7,11 +7,10 @@ All project-scoped tools accept an optional `projectId`; otherwise the project i
 | Tool | Arguments | Notes |
 |---|---|---|
 | `ListWorkflowTemplates` | `goal?`, `projectId?` | Read-only. Per recipe: `title`, `tagline`, `category`, `forGoals`, `needs`, `costClass`, `briefFieldsRead`, `suggestedStylePreset`, steps. With a known project also `satisfied` and `missing`. `goal` sorts matches first and sets `matchesGoal`. |
-| `GetWorkflowTemplate` | `templateKey` | Read-only. Ready-to-propose steps, `appManifest`, `briefBindings` (which steps read each brief field, and fields no step reads) and `availablePatches` (each closed patch and whether it fits). |
+| `GetWorkflowTemplate` | `templateKey` | Read-only. Ready-to-save steps, `appManifest`, `briefBindings` (which steps read each brief field, and fields no step reads) and `availablePatches` (each closed patch and whether it fits). |
 | `GetProjectReadiness` | `projectId?` | Read-only, free. Files by kind, design-system status, voices, AI capabilities the workspace has a provider for, plan limits, existing workflows and their recipe. |
 | `EstimateWorkflowRun` | `workflowId` or `templateKey` (exactly one), `brief?`, `projectId?` | Read-only, free. Cost class (never a vendor price), usual credit range, what the workspace must have available to start, paid items, one-line `summary`. The estimate is of the plain recipe: patches are not priced. |
-| `ProposeCreateFromTemplate` | `templateKey`, `brief?`, `patches?` (array of ids), `name?`, `projectId?` | Writes nothing. Returns `summary`, `workflowName`, `steps`, `costClass`, `confirmationToken`, `warnings`, `needsBeforeRunning` and `alreadyFromThisRecipe`. |
-| `ApplyCreateFromTemplate` | the same, plus `confirmationToken` | Creates the workflow. The name is `name` if given, otherwise the recipe title, made unique. Starts no run. |
+| `CreateFromTemplate` | `templateKey`, `brief?`, `patches?` (array of ids), `name?`, `projectId?` | Creates the workflow in one call. Returns `workflowId`, `workflowName`, `projectId`, `projectName`, `recipe`, `patchesApplied`, `stepCount`, `costClass`, `brief`, `needsBeforeRunning` and `hint`. The name is `name` if given, otherwise the recipe title, made unique. Starts no run. A lint error refuses the call with `findings` and writes nothing. |
 
 Closed patch ids, applied in this canonical order whatever order you list them: `swapToRoom`,
 `addVoiceover`, `addCaptions`, `addMusic`, `addSfx`, `addColorGrade`, `addGraphics`. A patch is
@@ -26,15 +25,15 @@ An object, every field optional, unknown fields refused: `language`, `sourceLang
 `720p`, `1080p`, `2160p`), `stylePreset` or `styleId` (one of them), `tone` (`Calm`, `Upbeat`,
 `Energetic`, `Serious`, `Playful`, `Inspirational`), `designSystem` (`project` or `none`),
 `voice` (`{ "mode": "none" | "narrated", "projectVoiceId": "..." }`) and
-`sourceFiles` (`[{ "role": "...", "fileIds": [...] }]`). The run card lists each set field and adds
-"Not used by this app" for a field no step of the workflow reads. `ExecuteWorkflow` also takes
+`sourceFiles` (`[{ "role": "...", "fileIds": [...] }]`). Every field is optional and unknown fields
+are refused. `ExecuteWorkflow` also takes
 `briefFileId` (a text file of the same project, up to 64 KiB) as the brief.
 
 ### `needsBeforeRunning`
 
 Errors about the project's state rather than the graph: a missing provider, voice, file, design
 system, or a consent the customer gives in the app. They are reported by `ValidateWorkflow`,
-`ProposeWorkflow` and `ProposeCreateFromTemplate` and do not make `valid` false or block the save.
+`SaveWorkflow` and `CreateFromTemplate` and do not make `valid` false or block the save.
 Relay each one before offering to run.
 
 ## Custom graphs
@@ -45,19 +44,19 @@ Relay each one before offering to run.
 | `ListStepSchemas` | no | JSON Schema for every step type's config. |
 | `GetStepCatalog` | no | `stepType?`. Generated from code: purpose, cost class, needs and the lint rule that checks each, what it produces, brief fields read, pairings, common mistakes; one step type also returns its config schema. |
 | `ValidateWorkflow` | no | Steps, optional `projectId` and `brief`. Returns `valid`, `errors`, `findings` (`ruleId`, `severity`, `stepOrder`, `message`, `fix`) and `needsBeforeRunning`. Warnings and notes are worth fixing or telling the user. |
-| `ProposeWorkflow` / `ApplyWorkflow` | apply writes | Omit `workflowId` for a new workflow. Lint errors about the graph refuse the proposal with `code: WORKFLOW_LINT_ERRORS` and no token. |
+| `SaveWorkflow` | writes | Omit `workflowId` for a new workflow. Lint errors about the graph refuse the save with `code: WORKFLOW_LINT_ERRORS` and no change is written. Saving the same steps again answers `alreadyApplied`. |
 
 `GetWorkflow` returns steps in exactly the shape these tools accept: copy and change it rather than
 hand-writing JSON.
 
 ## Small edits and copies
 
-- `ProposePatchWorkflow` / `ApplyPatchWorkflow`: `workflowId`, `operations` (up to 50). Each operation
+- `PatchWorkflow`: `workflowId`, `operations` (up to 50). Each operation
   has `op`: `setStepConfig` (with `stepOrder` and `patch`, a JSON merge patch of that step's config;
   `null` deletes a key), `renameStep` (`stepOrder`, `label`) or `setStepField` (`stepOrder`, `field`
-  from a fixed list of scalar fields, `value`). The proposal shows only the changed steps. Any change
-  to the workflow since the proposal makes the token stale: re-propose.
-- `ProposeCloneWorkflow` / `ApplyCloneWorkflow`: `workflowId`, optional `name`, optional
+  from a fixed list of scalar fields, `value`). One call applies the patch and returns the workflow's
+  id and name.
+- `CloneWorkflow`: `workflowId`, optional `name`, optional
   `targetProjectId` (another project you can edit). A workflow that continues a composition or reads
   step results of its source project cannot move to another project.
 

@@ -1,5 +1,5 @@
 ---
-description: Build or change a ReelBolt workflow through the ReelBolt MCP tools - prefer a built-in recipe (template) over a custom graph; validate, propose, get the user's confirmation, apply, then run. Use when asked to build, edit, copy or run a ReelBolt workflow.
+description: Build or change a ReelBolt workflow through the ReelBolt MCP tools - prefer a built-in recipe (template) over a custom graph; validate, then save in one call after the user confirms, then run. Use when asked to build, edit, copy or run a ReelBolt workflow.
 ---
 
 # Author and run a ReelBolt workflow
@@ -33,30 +33,31 @@ Before creating or running, price it in one line: `EstimateWorkflowRun` (`workfl
 Create-from-recipe flow:
 
 1. `GetProjectReadiness` once: files, design system, voices, available AI capabilities, plan limits.
-2. `ProposeCreateFromTemplate` (`templateKey`, optional `brief`, `patches`, `name`). It returns a
-   `summary`, the `steps`, a `confirmationToken`, `warnings`, `alreadyFromThisRecipe` and
-   `needsBeforeRunning`.
-3. Show the user the proposal. Tell them everything in `needsBeforeRunning` (a missing provider,
-   voice, file, design system, or a consent only they can give in the app); it does not block the
-   save but the run needs it.
-4. After an explicit yes, `ApplyCreateFromTemplate` with the same arguments plus the exact token.
-   Neither tool starts a run.
+2. Show the user the recipe, the patches, the brief fields you will set and the one-line price, and
+   get an explicit yes.
+3. `CreateFromTemplate` (`templateKey`, optional `brief`, `patches`, `name`). It creates the workflow
+   in this one call and returns `workflowId`, `workflowName`, `patchesApplied`, `stepCount`,
+   `costClass`, `brief`, `needsBeforeRunning` and a `hint`.
+4. Relay everything in `needsBeforeRunning` (a missing provider, voice, file, design system, or a
+   consent only they can give in the app); it does not block the save but the run needs it. It
+   starts no run.
 
 Read [`reference.md`](./reference.md) for argument lists, the brief fields, lint rules, patching and
 cloning, and the custom-graph details.
 
 ## Rules that are not optional
 
-1. **Propose, show, then apply.** Every `Apply*` tool writes; never call one without showing the user
-   what the matching `Propose*` returned and getting an explicit yes.
-2. **Never fabricate a `confirmationToken`.** The server recomputes it from the arguments. A stale or
-   made-up token comes back as a normal result (`isError:false`) saying to re-propose. Do not loop;
-   re-run the `Propose*` tool once with the arguments you will apply.
-3. **Lint errors are final.** A proposal with workflow errors is refused with `findings` and no
-   token. Fix the graph or pick another recipe; do not retry the same call.
+1. **Confirm before every write.** MCP write tools are single calls (`CreateFromTemplate`,
+   `SaveWorkflow`, `WriteProjectFile`, `CreateProject`, …). Never call one without showing the user
+   what it will do and getting an explicit yes. There is no separate propose step to lean on.
+2. **Never send a `confirmationToken`.** MCP does not accept one: the server mints and consumes it
+   inside the one call. A write that refuses answers with a normal result (`isError:false`) saying
+   why; fix the arguments rather than retrying the same call.
+3. **Lint errors are final.** A save with workflow errors is refused with `findings`. Fix the graph
+   or pick another recipe; do not retry the same call.
 4. **Footage-sharing consent is the customer's.** Never set `allowSourceMediaEgress` yourself. See
    the `consent-and-budget` skill.
-5. **Read back before running.** After an apply, confirm with `GetWorkflow` that the stored steps are
+5. **Read back before running.** After a save, confirm with `GetWorkflow` that the stored steps are
    what you intended.
 6. **Ask before running.** Confirm style (`styleId` or `stylePresetKey`, never both), `outputFormat`
    and `outputResolution` with the user. If the workflow has a `VideoGenerate` step, ask whether to
@@ -67,10 +68,9 @@ cloning, and the custom-graph details.
 
 - Custom graph: `ListAgents`, then `GetStepCatalog` (one step type or all: purpose, cost class,
   needs, what it produces) and `ListStepSchemas` before writing any config. Then `ValidateWorkflow`
-  (it also runs the linter) -> `ProposeWorkflow` -> show -> `ApplyWorkflow`.
-- One setting or a rename on an existing workflow: `ProposePatchWorkflow` / `ApplyPatchWorkflow`
-  instead of resending every step.
-- Copy a workflow, into this project or another: `ProposeCloneWorkflow` / `ApplyCloneWorkflow`.
+  (it also runs the linter) -> show the user -> `SaveWorkflow` once confirmed.
+- One setting or a rename on an existing workflow: `PatchWorkflow` instead of resending every step.
+- Copy a workflow, into this project or another: `CloneWorkflow`.
 
 ## Reporting
 

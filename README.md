@@ -93,14 +93,14 @@ claude --plugin-dir ./plugins/reelbolt
 
 ## What Claude Code can do
 
-Once connected, Claude Code gets the same tools as the ReelBolt assistant in the dashboard.
+Once connected, Claude Code gets the assistant's tools, without the few that only work inside a chat.
 Broadly, it can:
 
 - **Look things up** — your projects, a project's files and agents, its workflows, and the steps of
   one workflow.
 - **Check on runs** — recent runs, and one run's per-step status, duration, credits and errors.
-- **Draft and change workflows** — validate a set of steps, show you what a change would do, and
-  apply it once you agree.
+- **Draft and change workflows** — validate a set of steps, then save the change in one call once you
+  agree.
 - **Make small edits and copies** — change one setting or rename a step of an existing workflow
   without resending it, copy a workflow into the same or another project, and set up a green-screen
   insert from a clip and the content to show on its screen (no AI model; only processing time is
@@ -117,16 +117,16 @@ Broadly, it can:
 - **Read and change the brand design system** — colours, fonts and tagline as a draft, and reject or
   decide pending changes. Approving a brand change is always done by you, in the app.
 - **Work with the picture open in the picture editor** — read what it is made of, look at what it
-  actually shows, and propose changes such as adding text, moving or deleting layers, changing the
+  actually shows, and make changes such as adding text, moving or deleting layers, changing the
   canvas, or running a paid picture tool.
 
 The footage-sharing permission on a step ("allow the footage to be sent") is yours to give, in the
 app. Claude Code cannot grant it and is refused if it tries.
 
-Every change follows the dashboard's rule: Claude Code proposes it and shows you what would change,
-and nothing is written until it is confirmed. Starting a run, deleting something, and anything that
-costs money always come back to you first. Over MCP the server does not show a confirmation card, so
-Claude Code asks you itself before every write, run or paid action.
+Your Claude Code client asks you before it calls a tool that writes or spends money, and nothing is
+written until you confirm. Starting a run, deleting something, and anything that
+costs money always come back to you first. The server does not show a confirmation card of its own,
+so Claude Code asks you itself before every write, run or paid action.
 
 **Admin tools are off by default.** Thirteen of the assistant's tools manage the deployment's own AI
 provider settings, agent skills and decision calibration, and require administrator rights. Unless they have been enabled for your account,
@@ -145,7 +145,7 @@ Credits are drawn only where the work itself costs ReelBolt money, exactly as in
 - Looking around — projects, files, workflows, run history, a picture's layers — is free.
 - **Starting a run** spends credits as the run's steps use paid services.
 - **Paid picture tools** and designed graphics spend credits when applied; Claude Code is shown the
-  estimated cost when it proposes one, so it can tell you before you agree.
+  estimated cost when it makes one, so it can tell you before you agree.
 - **Estimates** (`EstimateWorkflowRun`), readiness checks and the credit balance are free.
 - **AI-generated video clips** are the most expensive item, which is why Claude Code refuses to run
   a workflow containing them until you have chosen whether to reuse the clips from last time (free)
@@ -161,14 +161,15 @@ the source of truth rather than this README. The names this plugin's skills use:
 
 `ListProjects`, `GetProject`, `ListProjectFiles`, `ListAgents`, `ListStepSchemas`, `GetStepCatalog`,
 `ListWorkflows`, `GetWorkflow`, `ListWorkflowTemplates`, `GetWorkflowTemplate`, `GetProjectReadiness`,
-`EstimateWorkflowRun`, `ProposeCreateFromTemplate`, `ApplyCreateFromTemplate`, `ValidateWorkflow`,
-`ProposeWorkflow`, `ApplyWorkflow`, `ProposePatchWorkflow`, `ApplyPatchWorkflow`,
-`ProposeCloneWorkflow`, `ApplyCloneWorkflow`, `ExecuteWorkflow`, `ListWorkflowExecutions`,
-`GetWorkflowExecution`, `GetExecutionStatus`, `GetCreditBalance`, `GetOutput`, `LookAtOutput`,
-`GetDesignSystem`, `ListDesignChanges`, `ProposeSaveDesignSystem`, `ApplySaveDesignSystem`,
-`ProposeDecideDesignChange`, `ApplyDecideDesignChange`.
+`EstimateWorkflowRun`, `CreateFromTemplate`, `ValidateWorkflow`, `SaveWorkflow`, `PatchWorkflow`,
+`CloneWorkflow`, `ExecuteWorkflow`, `ListWorkflowExecutions`, `GetWorkflowExecution`,
+`GetExecutionStatus`, `GetCreditBalance`, `GetOutput`, `LookAtOutput`, `GetDesignSystem`,
+`ListDesignChanges`, `SaveDesignSystem`, `DecideDesignChange`.
 
-`WaitForExecution` no longer exists; `GetExecutionStatus` answers at once and never waits.
+`WaitForExecution` no longer exists; `GetExecutionStatus` answers at once and never waits. The
+Propose/Apply names the dashboard assistant uses (`ProposeWorkflow` / `ApplyWorkflow`, and the rest)
+are not MCP tools: over MCP each pair is the single name above, and the server runs both halves in
+one call.
 
 Project-scoped tools read the project from a single optional `context` object (`projectId`,
 `workflowId`, `imageDocumentId`), which the MCP layer sends alongside the tool's own arguments; most
@@ -179,7 +180,7 @@ also accept an explicit `projectId` argument. See [`skills/inspect-run/SKILL.md`
 | Skill | Invoke with | What it does |
 |---|---|---|
 | `inspect-run` | `/reelbolt:inspect-run` | Reads a project's workflows, one run's status or detail, its outputs and the credit balance |
-| `author-workflow` | `/reelbolt:author-workflow` | Recipe first, then validate → propose → confirm → apply; small patches and clones |
+| `author-workflow` | `/reelbolt:author-workflow` | Recipe first, then validate → confirm → save in one call; small patches and clones |
 | `run-and-watch` | `/reelbolt:run-and-watch` | Starts a run and waits without blocking or polling in a loop |
 | `consent-and-budget` | `/reelbolt:consent-and-budget` | Footage-sharing consent, approvals, paid work, credits, limits and sign-in |
 | `design-system` | `/reelbolt:design-system` | Reads the brand design system, saves a draft, decides pending changes |
@@ -247,8 +248,9 @@ To check or revoke it, run `reelbolt-watch.mjs status` or `reelbolt-watch.mjs lo
   option is a visible failure rather than a silent misdirection.
 - **Never give this plugin, or a server you run for it, a platform signing key.** It never asks for
   one, and a signing key is the secret that mints tokens for every account.
-- Read-only inspection and anything that writes are separate flows. The core write tool,
-  `ApplyWorkflow`, requires the token a prior `ProposeWorkflow` returned.
+- Read-only inspection and anything that writes are separate flows. A write tool such as
+  `SaveWorkflow` mints and consumes its confirmation token inside the one server call; the token is
+  never sent to Claude Code.
 
 ## Troubleshooting
 

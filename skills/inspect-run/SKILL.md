@@ -47,7 +47,7 @@ never assume the first project in a list is the one the user meant — ask if it
 4. **Read one workflow's steps** — `GetWorkflow` with
    `context: { "projectId": "<uuid>", "workflowId": "<uuid>" }`, or omit `workflowId` to use the
    workflow open on the user's page. It returns every step's agent, label, step type and full
-   configuration JSON — in exactly the shape `ValidateWorkflow` and `ProposeWorkflow` accept.
+   configuration JSON — in exactly the shape `ValidateWorkflow` and `SaveWorkflow` accept.
 5. **List recent runs** — `ListWorkflowExecutions` with `context: { "projectId": "<uuid>" }`,
    newest first. Narrow with `"workflowId"` in `arguments` when the question is about one workflow;
    `"limit"` defaults to 10. Each row carries `status`, which is one of `Queued`, `Running`,
