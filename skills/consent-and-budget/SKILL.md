@@ -14,10 +14,32 @@ the step and switching on the option that allows sending their footage.
 - The server enforces this: a write that turns it on is refused with the code
   `egress_consent_is_the_customers`. Relay that message and send the customer to the app. Do not
   rephrase the request to get around it.
-- A consent that was already on is kept only when nothing else in the workflow changes (labels
-  aside). Any other edit switches it off in the saved workflow and adds a `WL015` note that the
-  customer must allow it again in the app. Relay that note.
+- A consent that was already on is kept when the edit does not touch what that step sends: the
+  step itself (labels aside), the steps it reads, its place in the order and any review loop are
+  unchanged. Editing another step (a later compile, say) keeps it. An edit that does touch it (its
+  source, prompt, provider or target, a step it reads, an insert or delete before it, a reorder)
+  switches it off in the saved workflow and adds a `WL015` note naming that step; the customer must
+  allow it again in the app. Relay that note.
 - Linter finding `WL015` and `needsBeforeRunning` entries about consent are the customer's to clear.
+- That flag is the step's saved switch. A single run can be given the permission another way: an app whose steps send
+  media has a field `allowMediaEgress` (shown by `GetWorkflow`). Pass `brief.inputs.allowMediaEgress: true` to
+  `ExecuteWorkflow` only when the customer asked for a run that needs it. Over MCP this works only after the customer
+  switched on the "Let connected tools (MCP) allow sending my media to outside AI model providers (other companies)"
+  switch on the "Media and connected tools (MCP)" card in Settings > Security (the refusal text may say "Settings >
+  Assistant"; that is the same card); otherwise the tool answers `media_egress_not_allowed` and starts nothing. Relay
+  that message; do not look for another way. Never
+  create, bind or remove that field, and never say media was not sent for a run that allowed it: the result's
+  `mediaEgress` lists what was allowed to leave.
+- A cloned voice (made from someone's recordings) needs that person's consent, attested by the customer
+  in the project's Voices tab; there is no tool for it. A library voice needs none: `AddLibraryVoice`.
+- An avatar's, an object's or a picture subject's media can be sent to a service only under the
+  project's recorded consent (given in the editor), or for one call with `allowMediaEgress: true`
+  while the account has let connected tools send media: Settings > Security > "Media and connected
+  tools (MCP)", the switch "Let connected tools (MCP) allow sending my media to outside AI model
+  providers (other companies)". The per-call flag records nothing and is taken on
+  `GenerateSubjectClip`, `ExtractObjectFromVideo`, `CreateAvatarVariant`, `RunPictureTool`,
+  `LookAtPicture` and `LookAtOutput`. If neither the project's consent nor that per-call grant
+  applies, the call is refused; relay it and send the person to the editor or that setting.
 
 ## Writes are one MCP call
 
@@ -44,6 +66,11 @@ over MCP (see the `design-system` skill); `reject` is allowed.
   whether to reuse earlier clips (free) or regenerate (paid), then pass `regenerateVideoClips`.
   With it omitted the tool refuses and returns a cost estimate.
 - Price a run first with `EstimateWorkflowRun`; check `GetCreditBalance` before a large one.
+- Every built-in recipe's review step may re-make earlier steps inside the run (a narration line, a
+  generated shot or take, the script) or change a setting; each redo is charged to the run. Its
+  worst case is in the estimate's "up to" figure (reason `review_step_reruns`); say so when you
+  quote a price. Running out of credits during a redo ends the review with the best version, not a
+  failed run. The reviewer never changes prompts, models, providers, spend caps or footage consent.
 - `INSUFFICIENT_CREDITS` comes back as a result with `message`, `missing` (credits still needed),
   `required` (the hold), `balance`, `low`, `high` and `typical`. Relay `message`; do not retry.
 

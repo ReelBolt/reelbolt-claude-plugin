@@ -12,7 +12,8 @@ plus a `deprecated` field). Tools are named `mcp__plugin_reelbolt_reelbolt__<Too
 
 1. **Start it.** Follow the `author-workflow` and `consent-and-budget` rules, then call
    `ExecuteWorkflow` (`workflowId`, optional `brief`, plus the style and paid-clip answers the user
-   gave). Read `executionId` from the receipt.
+   gave; an app's own fields go in `brief.inputs`, see `author-workflow`). Read `executionId` from
+   the receipt.
 2. **Look once.** `GetExecutionStatus` with `executionId` (and `projectId` or `context.projectId`).
    It answers at once and never waits.
 3. **Watch it with Monitor.** Start the Monitor tool on this command (Node.js 22 or later):

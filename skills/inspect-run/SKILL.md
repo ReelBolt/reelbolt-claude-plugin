@@ -18,14 +18,17 @@ input schema:
 "context": {
   "projectId": "<uuid>",
   "workflowId": "<uuid>",
-  "imageDocumentId": "<uuid>"
+  "imageDocumentId": "<uuid>",
+  "editTimelineId": "<uuid>"
 }
 ```
 
-All three properties are optional. The server removes `context` from the call's `arguments` and
+All four properties are optional. The server removes `context` from the call's `arguments` and
 sends it as the separate `context` field of the tool call, so it never collides with a tool's own
 arguments. A tool's real arguments — `workflowId`, `limit`, `executionId` — stay in `arguments` as
-normal.
+normal. The edit timeline can also be given in `context.editTimelineId` (the timeline tools default
+to it, checked against the project); they take `editTimelineId` as their own argument too
+(`ReadTimeline` uses the most recently changed timeline when both are omitted).
 
 ## Find the project
 
@@ -65,9 +68,18 @@ never assume the first project in a list is the one the user meant — ask if it
 8. **Look at what a run produced** - a step with `outputId` produced a playable output. `GetOutput`
    (`outputId`) returns its name, type, size, duration, a download link that expires in about 15
    minutes (hand it over, do not store it) and frame sheets. `LookAtOutput` (`outputId`, optional
-   `question` and `atSeconds`) sends up to 6 stills to a vision model and answers what is on screen;
-   it costs one small model call, so use it when the user asks about the picture itself.
-9. **Check credits** - `GetCreditBalance` (no arguments) returns `balance`, `reserved` and
+   `question`, `atSeconds`, `eventId`, `executionId`, `allowMediaEgress`) sends up to 6 stills to a
+   vision model and answers what is on screen; it costs one small model call, so use it when the
+   user asks about the picture itself. When the frame shows an avatar or an object and the project
+   has not recorded its media consent, the call needs `allowMediaEgress: true` and the account's MCP
+   media setting; see `outputs-and-publishing`.
+9. **Ask what happens in a video without watching it** - `ListVideoEvents` (by `section` such as
+   `c2`, by `types`, a `limit`, a `source`) lists the moments a video analysis found, strongest
+   first; `DescribeVideoWindow` (`fromEventId`, `toEventId`) gives every event between two ids, a
+   coarse motion curve in words, and the speech lines of that window. Both are free, read-only,
+   ids-and-words only, capped at 2,000 tokens a call and 6 reads a turn. They read the newest
+   analysis of the project, or the run named by `executionId`.
+10. **Check credits** - `GetCreditBalance` (no arguments) returns `balance`, `reserved` and
    `available` in whole credits, the plan and when it renews, or `billingEnabled: false`.
 
 ## Report
@@ -82,5 +94,9 @@ output is truncated — say so rather than implying you read all of it.
 - **A refusal is a result, not a failure.** An authority refusal, a plan-gate refusal, a rate-limit
   refusal and an unknown workflow all come back as the tool's own JSON text with `isError: false`,
   because the text is meant to be read. Relay it. Retrying the identical call will not change it.
+- **A review may have changed things inside the run.** A review step's output lists `adjustments`
+  (each `applied` or `refused`, with why; `kind: "change"` re-made an item such as a narration
+  line), and the next review's `previousAdjustmentRerun` says what that redo cost. The saved
+  workflow is never changed; report the changes as this run's.
 - **Stay read-only while investigating.** The tools above write nothing (`LookAtOutput` costs a small model call but changes no data). Writing is a separate,
   explicitly confirmed flow — see the `author-workflow` skill.

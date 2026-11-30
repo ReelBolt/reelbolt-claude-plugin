@@ -29,6 +29,22 @@ An object, every field optional, unknown fields refused: `language`, `sourceLang
 are refused. `ExecuteWorkflow` also takes
 `briefFileId` (a text file of the same project, up to 64 KiB) as the brief.
 
+Where the workspace has app inputs, the brief also takes `inputs`: the values of the app's own fields,
+`{ "<id>": value }` (text, a number, `true`/`false`; a model field takes the `id` of one of the
+`modelOptions` `GetWorkflow` lists). A required field left empty (`APP_INPUT_MISSING`), a value that
+does not fit (`APP_INPUT_INVALID`) or a model the workspace cannot use (`APP_INPUT_MODEL_UNAVAILABLE`)
+is refused before anything is spent. On `CreateFromTemplate`, `brief.inputs` pre-fills the recipe's
+fields.
+
+`projectVoiceId` is a voice `id` from `ListProjectVoices` (only a `selectable` voice narrates). To use
+a voice the project does not have yet, find it with `SearchVoiceLibrary` (`q?`, `language?`, `page?`;
+Fish Audio only) and add it with `AddLibraryVoice` (`vendorVoiceId`, `displayName?`), which returns
+the new voice's `id`. Adding a library voice is free and needs no consent.
+
+Sound effects: `SearchSoundEffects` (`query?`, `category?`, `maxDurationMs?`, `limit?`) lists the built-in
+library by `name`; `AddSoundEffect` (`name`, or `starterSet: true` for about 24 varied sounds) copies it into
+the project as an ordinary audio file that `OfferSfxClips` and the timeline can use. Free, no credits.
+
 ### `needsBeforeRunning`
 
 Errors about the project's state rather than the graph: a missing provider, voice, file, design
@@ -56,6 +72,15 @@ hand-writing JSON.
   `null` deletes a key), `renameStep` (`stepOrder`, `label`) or `setStepField` (`stepOrder`, `field`
   from a fixed list of scalar fields, `value`). One call applies the patch and returns the workflow's
   id and name.
+- App page operations of `PatchWorkflow` (where the workspace has app inputs):
+  `setAppInput` (`input`: `{ id, type, label, help?, example?, required?, default?, min?, max?, unit?,
+  options?, more?, showWhen? }`; type `shortText`, `longText`, `number`, `duration`, `choice`,
+  `toggle`, `shape` or `model`) adds or replaces a field; `bindAppInput` (`stepOrder`, `field` from
+  `GetStepCatalog`'s `bindableFields`, `inputId`, `mode` `placeholder` with an optional `template`
+  containing `{{input.<inputId>}}`, or `value`; `@model` for the step's model) makes a step's setting
+  read it; `setAppPage` (`title?`, `tagline?`, `order?`, `requestTemplate?`) and `removeAppInput`
+  (`id`). Consent, sending footage out, spend caps and providers can never read a field.
+  `SaveWorkflow` takes the whole page as `appManifest` instead.
 - `CloneWorkflow`: `workflowId`, optional `name`, optional
   `targetProjectId` (another project you can edit). A workflow that continues a composition or reads
   step results of its source project cannot move to another project.

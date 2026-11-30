@@ -6,10 +6,15 @@ The refusal text is: "The permission to send the footage to an outside service i
 the app, not by the assistant ...". Its JSON form is `{ "error": "...", "code":
 "egress_consent_is_the_customers" }`. A write is refused when it turns the flag on where the stored
 workflow had it off or absent. A recipe that ships the consent on is created with it off and
-reported as `WL015`. A consent that was already on is kept only when nothing else in the workflow
-changes (labels aside); any other edit (an upstream source, plan or analysis swapped, steps
-inserted, deleted or renumbered, and so on) switches it off in the saved workflow and reports a
-`needsBeforeRunning` error `WL015`, which the customer clears in the app.
+reported as `WL015`. A consent that was already on is kept, step by step, when nothing that
+decides what THAT step sends changes: the step itself (every setting but its label: sources,
+segmentation prompts and targets, provider choices, keyframes, cleanup target, limits), every step
+it reads (directly or through other steps; a step written by an agent counts as reading every step
+before it), its position, and every review loop, ForEach or Conditional step of the workflow. An
+edit elsewhere (a later compile's framing, a step appended or deleted after it) keeps it. An edit
+that touches it switches it off in the saved workflow and reports a `needsBeforeRunning` error
+`WL015` for that step only, which the customer clears in the app. A copy into another project
+always starts with it off.
 
 What you can do: build the workflow without the flag, tell the customer which step needs it, and let
 them switch it on in the app before the run.
