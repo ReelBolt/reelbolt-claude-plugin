@@ -34,8 +34,9 @@ At run start, `ExecuteWorkflow` takes `outputFormat` (`Original`, `Vertical`, `S
 the shape and resolution before running; over the plan cap the run is refused
 `PLAN_NOT_ENTITLED` (`resolution`) and nothing starts.
 
-For the editor's own Deliver, shape and resolution are chosen there; over MCP the person renders in
-the editor.
+For a **timeline**, `RenderTimeline` takes a delivery preset (`hd1080p16x9`, `uhd4k16x9`,
+`vertical9x16`, `square1x1`, `portrait4x5`, `master`, `audioOnly`) and a captions word; the plan's
+short-side cap answers `PLAN_NOT_ENTITLED` (`resolution`). See `render-and-fetch`.
 
 ## Post text
 
@@ -92,6 +93,7 @@ person's click on the History page. A safety version of the current state is sav
 
 ## What is not available over MCP yet
 
-Scheduling or cancelling a post, publishing, downloading a file to the local machine, exporting a
-picture or a timeline, and rendering a timeline or fetching its film. Use the dashboard and the
-editor for those.
+Scheduling or cancelling a post, publishing, downloading a file to the local machine, and exporting
+a picture or a timeline to another format. Timeline render and fetch **are** over MCP
+(`RenderTimeline` / `GetTimelineRender`, see `render-and-fetch`). Use the dashboard and the editor
+for the rest.

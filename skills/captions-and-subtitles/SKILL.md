@@ -57,9 +57,14 @@ For the old recipe names (`video-subtitles`, `video-subtitles-translated`), they
 
 ## Changing captions in an existing timeline
 
-There is no MCP caption tool. The person edits captions in the ReelBolt editor: the text, timing,
-look (`clean`, `bold`, `boxed`, `outline`, `spotlight`) and position. Over MCP you can:
+The person edits captions in the ReelBolt editor: the text, timing, look (`clean`, `bold`,
+`boxed`, `outline`, `spotlight`) and position. Over MCP you can:
 
+- **render the captions the timeline already has** with `RenderTimeline`'s `captions` word:
+  `none`, `burnIn` (default), `sidecar` or `both`. Sidecar files become project files; the film and
+  the link come back from `GetTimelineRender`. See `render-and-fetch`;
+- **read the timed transcript** with `ReadProjectTranscript` (`mediaRef`, `fromSec`, `toSec`): words
+  with their own start, end and confidence — enough to check a line or build a caption list;
 - change what is said by editing a script or a narration line in the workflow that made it
   (`StepChange` with the Voiceover step) and run again;
 - re-run the `languages` recipe on a new cut;
@@ -67,8 +72,9 @@ look (`clean`, `bold`, `boxed`, `outline`, `spotlight`) and position. Over MCP y
 
 ## Not available over MCP yet
 
-A caption item added to a timeline, a translated caption item, or a timed transcript fetched as
-data. Say so plainly and use the editor or a run.
+There is no caption-item tool: adding captions to a timeline is the editor's work or the
+`languages` recipe. The render burns or sidecars the captions a timeline already has; the timed
+transcript is read with `ReadProjectTranscript`.
 
 ## Cost in one line
 

@@ -28,8 +28,10 @@ Tools are named `mcp__plugin_reelbolt_reelbolt__<ToolName>`.
    `volume` (`Subtle`/`Normal`/`Strong`) and `timing` (`OnCut`/`Lead`/`Lag`). Say why in `reason`.
 3. The change is staged for the person to accept in the editor. It is not in the film yet.
 
-Music placement (`PlaceMusic`, with intensity, ducking and fit words) is **not stageable yet**: the
-tool answers `not_stageable_yet`. Use a workflow for music.
+Place music on the timeline with `PlaceMusic`: `track` (a music file), `anchor` (a moment or a
+catalogue anchor), optional `intensity` (`Quiet`/`Balanced`/`Feature`), `ducking`
+(`Off`/`Light`/`Normal`/`Heavy`) and `fit` (`LoopToFit`/`PlayOnce`). It stages like `PlaceSound`;
+the person accepts it. Use a recipe when the music has to be planned against the cut.
 
 ## Music and a planned mix (workflow)
 
@@ -65,8 +67,8 @@ file or a finished render:
 
 ## Ducking, levels and what the tools take
 
-- `PlaceMusic` would take `intensity` (Quiet/Balanced/Feature), `ducking` (Off/Light/Normal/Heavy)
-  and `fit` (LoopToFit/PlayOnce), but it is not stageable yet.
+- `PlaceMusic` takes `intensity` (Quiet/Balanced/Feature), `ducking` (Off/Light/Normal/Heavy) and
+  `fit` (LoopToFit/PlayOnce).
 - `PlaceSound` takes only `volume` and `timing` words.
 - A workflow's compile step owns music gain, ducking and the loudness target. Change those through
   the recipe's fields or the step's config, not by hand over MCP.

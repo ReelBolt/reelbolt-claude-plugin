@@ -9,11 +9,12 @@ Five different things people call "graphics". Pick the right one before you call
 | The user wants | It is | Over MCP today |
 |---|---|---|
 | words on screen | a **title** | `AddTitle` (staged) |
-| a still they designed | a **graphic asset** | editor only; or `DesignGraphic` in the picture editor for a standalone picture |
+| a still they designed | a **graphic asset** | `AddGraphicAsset` (staged); or `DesignGraphic` for a standalone picture |
 | a picture or video over the film | a **media overlay** | `SetMediaOverlay` (saved to a compile step) |
-| a screen recording inside a phone/laptop screen | a **screen insert** | `GreenScreenInsert` |
-| a zoom, push, shake, slow-mo, flash | a **motion cue** | editor only; or a workflow with motion |
-| blur/pixelate/spotlight on a face, plate or product | an **object effect** | `ObjectEffect` |
+| a video or picture inside a phone/laptop screen | a **screen insert** | `PinScreen` (timeline) or `GreenScreenInsert` (workflow) |
+| a zoom, push, shake, slow-mo, flash | a **motion cue** | `AddMove`, `AddRamp`, `AddFlash` (staged) |
+| follow one subject through a clip | a **follow** | `FollowSubject` (staged) |
+| blur/pixelate/spotlight on a face, plate or product | a **region effect** or an **object effect** | `ApplyRegionEffect` (staged) or `ObjectEffect` |
 
 Tools are named `mcp__plugin_reelbolt_reelbolt__<ToolName>`.
 
@@ -41,15 +42,20 @@ with `craft: "graphics"` runs one metered turn; call it without `quote` first to
 For a timeline edit, the person adds the overlay in the editor. Over MCP there is no timeline
 overlay tool.
 
-## A screen recording inside a screen (works)
+## A video or picture inside a screen (works)
 
-`GreenScreenInsert` (`plateFileId`, `content`, optional `fit` `cover`/`contain`/`stretch`, `name`)
-creates a workflow from the green-screen insert recipe with the recording pinned into the tracked
-screens. It saves the workflow and starts no run; processing time is charged when it runs. The
-plate must be a project file. `content` is an object naming the recording, with a required `from`:
+On a **timeline**, `PinScreen` puts a project file or a rendered step result onto one tracked
+screen of the clip under an item anchor. It is intent-only: the render resolves the screen's corners,
+curved mesh, matte and reflections. It works on a curved, reversed or held screen. See
+`pin-a-screen` for the full call and what refuses (including a `Step` content reference).
+
+On a **workflow**, `GreenScreenInsert` (`plateFileId`, `content`, optional `fit`
+`cover`/`contain`/`stretch`, `name`) creates a workflow from the green-screen insert recipe with the
+content pinned into the tracked screens. It saves the workflow and starts no run; the plate must be
+a project file. `content` is an object naming the recording, with a required `from`:
 `{ "from": "ProjectFile", "projectFileId": "…" }`, `{ "from": "Step", "stepOrder": n }` or
-`{ "from": "StepResult", "stepResultId": "…" }`. If the clip has no tracked screens, the run says
-the insert was not applied.
+`{ "from": "StepResult", "stepResultId": "…" }` (a workflow has a run behind it, so `Step` is
+allowed there; a timeline has none).
 
 ## An effect on an object (works, may cost)
 
@@ -64,21 +70,24 @@ the insert was not applied.
 - The finished effect is added to the timeline when the search completes; it is not a staged
   change set.
 
-## Motion cues: editor or workflow
+## Motion cues and region effects (staged)
 
-`AddMove` (punch in, push in, pull out, pans, shake), `AddRamp` (slow motion, speed up, freeze,
-ramps), `AddFlash`, `FollowSubject`, `PinScreen`, `AddGraphicAsset` and `ApplyRegionEffect` are
-listed tools but **not stageable yet**: they answer `not_stageable_yet`.
+- `AddMove`: `move` (`PunchIn`, `PushIn`, `PullOut`, `PanLeft`, `PanRight`, `PanUp`, `PanDown`,
+  `Shake`), `anchor`, optional `intensity` (`Subtle`/`Normal`/`Strong`) and `length`
+  (`Short`/`Medium`/`Long`).
+- `AddRamp`: `span`, `ramp` (`SlowMo`, `SpeedUp`, `FreezeHit`, `RampIn`, `RampOut`), optional
+  `intensity` and `length`.
+- `AddFlash`: `anchor`, optional `intensity`, `length` and `colour` (`White`/`Warm`/`Cool`).
+- `AddGraphicAsset`: `asset`, `anchor`, optional `kind` and `hold` (same words as a title).
+- `FollowSubject`: `subject`, the clip analysis track (`r1` for a tracked object or `g1` for a
+  segmentation track), and `anchor`, the clip item; the path is written as position/scale keys on
+  the clip.
+- `ApplyRegionEffect`: `region`, the segmentation track (`g1`), `anchor`, the clip item, and
+  `effect` (`blur`, `pixelate`, `highlight`, `spotlight`, `colorpop`, `outline`, `flash`, `glow`).
 
-Use one of these instead, and say which:
-
-- **`edit-my-video` recipe** with its motion option: the motion director plans moves, ramps and
-  flashes on the events of the cut, and the compile applies them.
-- **`effects-on-a-clip` recipe**: three branches — blur an object, follow a subject, or put content
-  on a tracked screen.
-- **The editor**: the person adds a move, ramp or flash by hand on the timeline.
-
-`AddMove` with `AddRamp`/`AddFlash` also needs the run to re-encode; the workflow handles that.
+Anchors, alignment and the difference between a point anchor and a clip anchor are in
+`snapping-points`. Every one of these stages into the change set; nothing is in the film until the
+set is accepted. A move, ramp or flash needs a re-encode at render; the render does it.
 
 ## Improve or slow a video (works)
 
@@ -99,13 +108,15 @@ finishes one video:
 - A **title** is text; a **graphic asset** is a designed still; an **overlay** is a picture or video
   on top; an **insert** is content mapped onto a surface in the picture; a **motion cue** changes
   how the picture moves; a **region effect** changes what one object looks like.
-- A staged title lives in a change set the person accepts. An overlay or green-screen insert is
-  saved into a workflow the person then runs. An object effect lands on the timeline when its
-  search finishes. Say which of the three you did.
+- A staged title, move, ramp, flash, graphic asset, follow, region effect or timeline screen pin
+  lives in a change set the person accepts. An overlay or workflow green-screen insert is saved into
+  a workflow the person then runs. An object effect lands on the timeline when its search finishes.
+  Say which of the three you did.
 
 ## Cost
 
-`AddTitle`, `SetMediaOverlay`, `GreenScreenInsert` are free (they stage or save a config).
-`GreenScreenInsert`'s processing time is charged when the run executes. `ObjectEffect` may be paid
-for the search. `AskSpecialist` is paid. A workflow with motion or effects is paid where it uses AI;
-price it with `EstimateWorkflowRun`.
+Staging a title, asset, move, ramp, flash, follow, region effect or screen pin is free. A render
+that applies them is paid (`render-and-fetch`). `SetMediaOverlay` and `GreenScreenInsert` are free
+to save; a green-screen run's processing time is charged when it executes. `ObjectEffect` may be
+paid for the search. `AskSpecialist` is paid. A workflow with motion or effects is paid where it
+uses AI; price it with `EstimateWorkflowRun`.

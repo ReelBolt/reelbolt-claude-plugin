@@ -27,8 +27,11 @@ A project id is the UUID in the ReelBolt dashboard URL for that project. Do not 
 | The user wants to… | Read |
 |---|---|
 | understand what ReelBolt can do | this skill |
-| start a timeline, or change a cut on one | `edit-timeline` |
+| start a timeline, change a cut, accept or undo | `edit-timeline` |
 | cut a long recording down to the good parts | `cut-from-footage` |
+| put something on a word, beat, cut or silence | `snapping-points` |
+| put content on a phone, laptop or TV screen | `pin-a-screen` |
+| render a timeline and get the film | `render-and-fetch` |
 | add or fix captions or subtitles | `captions-and-subtitles` |
 | narrate, dub or redo a spoken line | `voice-and-dubbing` |
 | add music, a sound effect or clean up audio | `music-and-sound` |
@@ -88,19 +91,20 @@ how a ReelBolt feature works, or when a step's options are unclear; the step cat
    fake a media-sharing consent; never start a paid run without pricing it first. Read
    `consent-and-budget` and `what-it-costs`.
 
-## What works, and what is not over MCP yet
+## What works
 
-**Timelines work:** you can create one (`CreateEditTimeline` for a blank one,
-`CreateEditTimelineFromRun` from a run's step result), read it, and stage changes on it.
+**The timeline works end to end over MCP:** create a blank timeline or one from a run
+(`CreateEditTimeline`, `CreateEditTimelineFromRun`), read it and the analysis
+(`ReadTimeline`, `GetMediaAnalysis`, `ReadProjectTranscript`), stage changes with the sixteen
+staging tools, apply the editor's own edit ops with an undo (`ApplyTimelineOps`), accept or reject
+the change set (`ApplyTimelineChanges`, `RejectTimelineChanges`), attach items to anchors so a
+re-cut carries them (`snapping-points`), pin content into a tracked screen (`pin-a-screen`), and
+render and fetch the film (`RenderTimeline`, `GetTimelineRender`).
 
-Be plain about what is missing rather than improvising:
-
-- **Accepting or rejecting a staged timeline change** over MCP. Edits you stage are accepted or
-  rejected by the person in the ReelBolt editor. That step is coming; until it does, use the editor.
-- **Rendering a timeline over MCP** and **fetching the finished film** over MCP. Use the editor's
-  Deliver, or run a workflow that renders.
-
-Everything else in the skill list works over MCP today.
+What stays in the app, deliberately: scheduling or cancelling a social post (it speaks in the
+person's name), creating/re-attesting/revoking a person's avatar and cloning a voice (their consent,
+given only there), exporting a timeline to another editing format, and live collaboration and team
+steering. Everything else in the skill list works over MCP today.
 
 ## Sign-in
 

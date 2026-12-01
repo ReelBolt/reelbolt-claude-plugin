@@ -1,85 +1,94 @@
 ---
-description: Cut a long piece of footage down to its good parts over MCP - read the analysis (spoken lines, shots, quiet gaps, moments), keep the lines worth keeping, remove whole items, and know what a good cut looks like. Use when asked to shorten a recording, remove mistakes or silence, pick the best takes, or tighten a rough cut.
+description: Cut a long piece of footage down to its good parts over MCP - read the analysis (words, shots, silences, events, beats, gaps), keep the lines worth keeping, cut by blade and ripple delete, and close or trim silences. Use when asked to shorten a recording, remove mistakes or silence, pick the best takes, or tighten a rough cut.
 ---
 
 # Cut well from footage
 
-You cut by **what is said and shown**, using the analysis the timeline already holds. You do not
-guess at times: the tools take aliases, never seconds.
+You cut by **what is said and shown**, using the stored analysis. The tools take ids, frames and
+the editor's own edit ops; they never ask you to guess a time.
 
 Tools are named `mcp__plugin_reelbolt_reelbolt__<ToolName>`.
 
-## What the analysis gives you
+## Read the footage
 
-`ReadTimeline` returns a `document` view (untrusted text, between `<untrusted>` marks). In it:
+- `ReadTimeline` gives the document view (untrusted text between `<untrusted>` marks) with `i`
+  items, `h` shots, `l` spoken lines, `e` moments and `x` sound files, plus `Facts available`.
+  A window (`fromFrame`/`toFrame`, or `fromSec`/`toSec`) adds the record and source frames of the
+  items inside it.
+- `GetMediaAnalysis` (`mediaRef` = `file:{guid}` or `step_result:{guid}`, `kind` = `shots`,
+  `silences`, `motion`, `events`, `beats` or `gaps`, optional `fromSec`/`toSec`, `cursor`/`limit`
+  up to 200) reads one stored analysis kind. `ReadProjectTranscript` (`mediaRef`, `fromSec`,
+  `toSec` required, `cursor`/`limit`) reads words with their own `startSec`, `endSec`,
+  `estimated` and `confidence`.
+- **Read the status** on every analysis answer: `ready`, `notAnalysed`, `degraded`, `working`,
+  `failed`, `refused`, `forbidden`, `notFound`, `unavailable`. `notAnalysed` is not "nothing
+  there": the answer carries a `nextStep` (what to run and its cost). An empty `items` under
+  `ready` genuinely means nothing was found.
 
-| Alias | What it is | Use it to |
-|---|---|---|
-| `l1`, `l2`… | one spoken line, grouped at pauses and sentence ends | keep or drop what is said |
-| `h1`, `h2`… | one shot, with word-only descriptors (short/long, motion, light, colour, an optional caption) | judge what is shown |
-| `e1`, `e2`… | one moment in the picture: a cut, an appear, a hit, a move | anchor a title or a sound; do not cut on it over MCP |
-| `i1`, `i2`… | one item already on the timeline (clip, title, caption…) | remove a whole item |
-| `x1`, `x2`… | one sound file offered for placement | place a sound |
-
-Quiet gaps are listed as words ("quiet gap, about two seconds") with no alias. The
-"Facts available" line tells you what exists: transcript and shots, one of them, moments only, or
-none. **If it says none**, the footage has not been analysed: ask the person to run the analysis
-for that file in the ReelBolt editor (its analysis panel), or run a workflow that analyses it, then
+If the facts are none, ask the person to analyse the file (the editor, or a `VideoAnalyze`), then
 read again. Do not cut on what you cannot see or hear.
 
-## Cut
+## Choose the cut
 
-1. **Read.** `ReadTimeline`. Skim the lines and shots; note the strongest opening, the lines that
+### By what is said (keep lines)
+
+1. `ReadTimeline`; skim the `l` lines and `h` shots. Note the strongest opening, the lines that
    carry the story, and the mistakes or repeats.
-2. **Choose whole lines.** Work in sentences, not fragments. Keep a line if it advances the story
-   or makes the point; drop filler, false starts, repeats and anything that repeats a kept line.
-3. **Keep them in one call per clip.** `KeepSpans` with the line ids to keep, comma-separated
-   (`l3,l4,l7`). It keeps only those lines of each clip; the rest of those clips is cut. All the ids
-   may belong to different clips in one call; the tool groups them.
-4. **Remove whole items** that do not belong with `RemoveSpan` (an item id, `i6`): a stray title, a
-   clip that is all wrong. This removes the item, not a time range.
-5. **Say why.** Put the editing reason in `reason`; the person reads it when reviewing the set.
-6. **Check.** `ReadTimeline` again: `items` lists your staged changes, `pending` what the person
-   will see. `CheckTimeline` shows `stagedItems` and `pendingOverlaps`.
-7. **Hand over.** Tell the person the change set is ready and they accept it in the editor. You
-   cannot accept it over MCP yet.
+2. Work in sentences. Keep a line if it advances the story; drop filler, false starts, repeats and
+   anything that repeats a kept line.
+3. `KeepSpans` with the line ids to keep, comma-separated (`l3,l4,l7`). It keeps only those lines of
+   each clip; the rest of those clips is cut. All the ids may belong to different clips in one call.
+4. Remove whole items that do not belong with `RemoveSpan` (an item id, `i6`).
+5. Check with `CheckTimeline` and accept the set (see `edit-timeline`).
+
+### By time and spans (the editor's ops)
+
+For cuts that are not line-shaped — a range, a blade on a frame, a silence — use
+`ApplyTimelineOps` with the editor's own op objects and `baseRevision`:
+
+- `blade`: `{type:"blade", itemId, atFrame, newItemId}` splits a clip at a frame; the right half
+  takes `newItemId`.
+- `extract`: `{type:"extract", itemId}` ripple-deletes an item and closes only what it was adjacent
+  to; `lift`: `{type:"lift", itemId}` removes it and leaves the gap.
+- `trim`: `{type:"trim", itemId, edge:"in"|"out", mode:"ripple"|"roll"|"slip"|"slide",
+  deltaFrames}`; `deltaFrames` is a request and is clamped, so read the result.
+- `deleteGap`: `{type:"deleteGap", trackId, atFrame}` removes the gap containing that frame and
+  shifts later items left; `closeGaps`: `{type:"closeGaps", trackId}` removes every interior gap on
+  a track.
+- `move`: `{type:"move", itemId, toTrackId, toRecordIn}`.
+
+At most 200 ops per call, applied atomically: one unknown op or validator violation refuses the
+whole batch and writes nothing. The batch waits in a change set for the person to accept; one op
+batch per set (`CHANGE_SET_HAS_OPS` if one is already open). See `edit-timeline` for the full
+catalogue and the undo.
+
+### Silences and gaps
+
+`GetMediaAnalysis` with `kind: "silences"` lists the measured silences; `kind: "gaps"` lists the
+transcript's spacing. `kind: "beats"` gives the beat grid (and its downbeats). To tighten:
+
+- remove a chosen silence with `deleteGap` (`trackId` + a frame inside the gap);
+- remove every interior gap on a track with `closeGaps` (`trackId`);
+- shorten a clip's edge with `trim`.
+
+The editor's Remove Silence button compiles the same ops; over MCP you choose the gaps and apply
+them. There is no separate "silence policy" word beyond these ops.
 
 ## What a good cut looks like
 
-- **Every kept sentence is whole.** A line ends at a pause or punctuation, so keeping a line never
-  cuts mid-word. Never try to keep "half a line": there is no half-line id.
-- **Leave a breath between lines.** The tool keeps the gaps between kept lines; do not try to butt
-  them together.
-- **Open strong, close clean.** Keep the best first line and a real ending; drop throat-clearing.
-- **Drop repeats, not variety.** If two lines say the same thing, keep the clearer one.
-- **Do not keep everything.** A first pass that keeps 80% of the lines is not a cut; say what you
-  dropped and why.
-- **Respect the story.** Shots `h` and moments `e` tell you what is on screen at a line; use them to
-  decide, not to place a cut you cannot place over MCP.
+- **Every kept sentence is whole.** A line ends at a pause or punctuation.
+- **Leave a breath.** The ops close only what you ask them to; do not butt every line together.
+- **Open strong, close clean.** Keep the best first line and a real ending.
+- **Drop repeats, not variety.**
+- **Respect the story.** Shots `h` and moments `e` tell you what is on screen.
 
-## Not available over MCP yet
+## Cost and review
 
-These are real editor/workflow capabilities that the MCP surface does not expose today. Say so;
-do not improvise:
-
-- **Keeping an arbitrary time span** (a start and end you choose). Over MCP you keep spoken lines
-  or whole items. The person can set exact spans in the editor.
-- **Silence trimming with a policy** (trim, shorten, leave; a minimum pause). The editor and the
-  silence tools do this; over MCP it is not published.
-- **A transcript export** as text with times. The analysis is shown as `l`/`h`/`e` aliases, not as a
-  downloadable transcript.
-- **Cutting on an event** (`e`) as a cut point. Events anchor titles and sounds today.
-
-When these land they will be additional tools on this server; until then, use the editor for them.
-
-## Cost
-
-`ReadTimeline`, `CheckTimeline`, `DescribeTimelineItem`, `ListTimelineChanges`, `KeepSpans`,
-`RemoveSpan` are all free: no model call, no credits. Staging a change spends nothing; only the
-person's acceptance and a later render do.
+The analysis reads are free. The transcript run is billed per audio minute and is named by the
+`nextStep`; start it from the editor or a workflow, not from the read. Staging and applying ops are
+free; the render is paid (`render-and-fetch`). Nothing is in the film until the set is accepted.
 
 ## Limits
 
-200 actions per open change set (each kept line counts). 60 writes and 600 reads per minute per
-person per project. An id that is not offered answers `unknown_id`; read again and use the current
-aliases.
+200 actions per change set and 200 ops per call; one op batch per set; 60 writes and 600 reads per
+minute per person per project. An id that is not offered answers `unknown_id`; read again.

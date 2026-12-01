@@ -14,11 +14,15 @@ billing is off it answers `{billingEnabled: false}` and nothing below spends any
 ## Free
 
 - Every read: projects, files, workflows, runs, outputs, timelines (`ReadTimeline`,
-  `CheckTimeline`, `DescribeTimelineItem`, `ListTimelineChanges`), pictures, avatars, voices,
+  `CheckTimeline`, `DescribeTimelineItem`, `ListTimelineChanges`), the timeline analysis reads
+  (`GetMediaAnalysis`, `ReadProjectTranscript`), `GetTimelineRender`, pictures, avatars, voices,
   design system, marketplace search, `SearchSoundEffects`, `SearchPlatformDocs`, `GetMusicBeats`.
-- The two timeline **create** tools (`CreateEditTimeline`, `CreateEditTimelineFromRun`) and every
-  timeline **write** that stages a change (`KeepSpans`, `RemoveSpan`, `AddTitle`, `SetLook`,
-  `PlaceSound`, `AddNote`, `ReviseItem`, `RemoveItem`): no model call.
+- The two timeline **create** tools (`CreateEditTimeline`, `CreateEditTimelineFromRun`), the
+  decide and ops tools (`ApplyTimelineChanges`, `RejectTimelineChanges`, `ApplyTimelineOps`,
+  including `undo: true`) and every timeline **write** that stages a change (`KeepSpans`,
+  `RemoveSpan`, `AddTitle`, `SetLook`, `PlaceSound`, `PlaceMusic`, `AddGraphicAsset`, `AddMove`,
+  `AddRamp`, `AddFlash`, `FollowSubject`, `ApplyRegionEffect`, `PinScreen`, `AddNote`,
+  `ReviseItem`, `RemoveItem`): no model call. A render that applies them is paid (below).
 - Project and file writes: `CreateProject`, `UpdateProject`, `WriteProjectFile`, `EditProjectFile`,
   `InsertProjectFileLines`, `DeleteProjectFile`, `BeginUpload`/`CompleteUpload` (storage quota
   applies, not credits).
@@ -54,6 +58,7 @@ same estimate before that action runs there. Do not claim a figure you were not 
 | `ExtractObjectFromVideo` | the object search, when a finding model is set up and frames are allowed (free with whole frames) | no pre-price |
 | `CreateAvatarVariant` | the picture model (free when you give files) | no pre-price |
 | `StepChange`, `ReviseComposition` | the new linked run | no pre-price; the answer gives the new run id, and `GetWorkflowExecution` reports what was charged |
+| `RenderTimeline` | the encode of the timeline (plan cap + credit preflight) | no pre-price over MCP; the editor's Render dialog shows it; a `402` carries the required figure |
 | `ObjectEffect` | the object search (free when the same search was cached) | no pre-price |
 | `CleanAudio` | `IsolateVoice`/`RemoveMusic` only (hosted, refused over MCP); `VoiceBasic`/`Hum`/`Wind`/`Hiss`/`Echo` are free | — |
 | `EnhanceVideo` | hosted upscale, slow motion and extend; `Denoise` and `MotionBlur` are free | no pre-price |

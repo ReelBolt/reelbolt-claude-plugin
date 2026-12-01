@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.9.0
+
+The whole timeline lifecycle is now over MCP: create, read, stage, accept or reject, undo with the
+editor's own edit ops, attach to anchors, pin a screen, render and fetch. Three new skills cover the
+parts an agent could not do before.
+
+### Added
+
+- **`render-and-fetch`** — `RenderTimeline` at the revision you read, `GetTimelineRender`, the
+  short-lived download link, and the fact that no storage key ever comes back.
+- **`snapping-points`** — the analysis reads (`GetMediaAnalysis`, `ReadProjectTranscript`) and the
+  anchor catalogue (words, silences, shots, events, beats, gaps); attach by anchor id; a re-cut
+  that moves the anchor carries the item, an anchor cut away leaves it flagged in
+  `unplacedAnchors`.
+- **`pin-a-screen`** — `PinScreen` as intent only, regions from the clip's analysis, curved,
+  reversed and held screens, and a `Step` content reference refused because a timeline has no run
+  behind it.
+
+### Changed
+
+- **`edit-timeline`** now covers the whole loop: verify with `CheckTimeline` and the
+  `ListTimelineChanges` diff, accept with `ApplyTimelineChanges`, reject with
+  `RejectTimelineChanges`, and apply the editor's closed 34-op catalogue with `ApplyTimelineOps`,
+  including `undo: true` for an accepted batch. One op batch per change set.
+- **`cut-from-footage`** reads the analysis kinds and cuts with the editor's ops (`blade`,
+  `extract`, `lift`, `trim`, `deleteGap`, `closeGaps`), not only spoken lines.
+- **`motion-graphics-and-overlays`** and **`music-and-sound`** now document the sixteen staging
+  tools that work today (music, graphic assets, moves, ramps, flashes, follow, region effects,
+  screen pins).
+- **`captions-and-subtitles`** renders the captions a timeline has (`burnIn`, `sidecar`, `both`)
+  and reads timed words with `ReadProjectTranscript`.
+- **`when-something-refuses`**, **`what-it-costs`**, **`start-here`**, the README and the inventory
+  follow the 30-tool timeline family and the 131-tool MCP catalogue.
+
 ## 0.8.0
 
 The plugin becomes a full editing companion: task-shaped skills for the jobs people actually ask

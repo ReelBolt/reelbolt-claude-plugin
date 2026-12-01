@@ -151,18 +151,17 @@ request. When they are enabled they are listed, and they still check your own pe
 call. Enabling them is a setting on your own account: switch on admin tools for MCP in your user
 settings in the ReelBolt web app, then reconnect. Claude Code cannot turn it on for itself.
 
-## What it cannot do yet
+## What stays in the app
 
-Four things a customer may expect from a video plugin are **not available over MCP yet**. They are
-coming; until they are, the editor and the app do them:
+The timeline works end to end over MCP: create, read, stage, accept or reject, undo with the
+editor's own edit ops, attach to anchors, pin a screen, render and fetch. A few actions are
+deliberately the person's own, in the app:
 
-- **Accept or reject** a staged timeline change. Claude Code creates a timeline, reads it and stages
-  changes; you accept or reject them in the editor.
-- **Render a timeline and fetch the finished film.** Use Deliver in the editor, or run a workflow
-  that renders.
-- **Trim silence with a policy** (trim, shorten or leave, and a minimum pause). The editor does it.
-- **Read analysis slices on demand** (a timed transcript, a chosen window of shots). The timeline's
-  document view shows the analysis it already has; a run produces subtitle files.
+- **Scheduling or cancelling a social post.** It speaks in your name on a public channel, so it
+  needs your own click; Claude Code writes the text and you publish it.
+- **Creating, re-attesting, revoking or deleting a person's avatar**, and cloning a voice. Both need
+  the person's consent, given only in the app.
+- **Live collaboration, team steering, and exporting a timeline to another editing format.**
 
 The skills say which of these applies in each case, in plain words, before you hit it.
 
@@ -204,16 +203,21 @@ the source of truth rather than this README. The names this plugin's skills use:
 `GetProjectChanges`, `SaveProjectVersion`, `RestoreProjectVersion`, `SearchMarketplaceRecipes`,
 `GetMarketplaceRecipe`, `CopyMarketplaceRecipe`.
 
-The **timeline** family is published alongside them: `CreateEditTimeline`,
+The **timeline** family is published alongside them, 30 tools in all: `CreateEditTimeline`,
 `CreateEditTimelineFromRun`, `ReadTimeline`, `DescribeTimelineItem`, `ListTimelineChanges`,
-`CheckTimeline`, `KeepSpans`, `RemoveSpan`, `PlaceMusic`, `PlaceSound`, `AddTitle`,
-`AddGraphicAsset`, `PinScreen`, `SetLook`, `AddMove`, `FollowSubject`, `AddRamp`, `AddFlash`,
-`ApplyRegionEffect`, `ReviseItem`, `RemoveItem`, `AddNote`, and the metered `AskSpecialist`. These
-take an optional `editTimelineId` to pick one timeline of the project.
+`CheckTimeline`, `ApplyTimelineChanges`, `RejectTimelineChanges`, `ApplyTimelineOps`,
+`RenderTimeline`, `GetTimelineRender`, `GetMediaAnalysis`, `ReadProjectTranscript`, `KeepSpans`,
+`RemoveSpan`, `PlaceMusic`, `PlaceSound`, `AddTitle`, `AddGraphicAsset`, `PinScreen`, `SetLook`,
+`AddMove`, `FollowSubject`, `AddRamp`, `AddFlash`, `ApplyRegionEffect`, `ReviseItem`, `RemoveItem`,
+`AddNote`, and the metered `AskSpecialist`. These take an optional `editTimelineId` to pick one
+timeline of the project.
 
 The tool set is the platform's, not one invented here, and `tools/list` from the server is the
-source of truth rather than this README. What is stageable over MCP today is a subset of the
-timeline writes; the others answer `not_stageable_yet`. See `skills/edit-timeline/SKILL.md`.
+source of truth rather than this README. All sixteen timeline staging tools work today; accepting,
+rejecting, the editor's own edit ops with undo, the analysis reads, anchors, screen pins and
+render/fetch are published too. See `skills/edit-timeline/SKILL.md`,
+`skills/render-and-fetch/SKILL.md`, `skills/snapping-points/SKILL.md` and
+`skills/pin-a-screen/SKILL.md`.
 
 Publishing is read-only over MCP: `ListSocialAccounts`, `ListScheduledPosts` and `GetPostPerformance`
 (a count that comes back null is "not available", never 0). There is no schedule or cancel tool in the
@@ -233,8 +237,11 @@ also accept an explicit `projectId` argument. See [`skills/inspect-run/SKILL.md`
 | Skill | Invoke with | What it does |
 |---|---|---|
 | `start-here` | `/reelbolt:start-here` | The entry point: project, timeline, run and output explained; your first calls; which skill next |
-| `edit-timeline` | `/reelbolt:edit-timeline` | Creates or reads a timeline and stages changes on it; check and undo your own staging; the limits |
-| `cut-from-footage` | `/reelbolt:cut-from-footage` | Cuts a recording down from its spoken lines, shots, gaps and moments |
+| `edit-timeline` | `/reelbolt:edit-timeline` | Creates or reads a timeline, stages changes, accepts or rejects the set, and applies the editor's ops with an undo |
+| `cut-from-footage` | `/reelbolt:cut-from-footage` | Cuts a recording down from its analysis, with lines and the editor's blade/trim/gap ops |
+| `snapping-points` | `/reelbolt:snapping-points` | Reads the analysis anchors and attaches items so a re-cut carries them; unplaced anchors |
+| `pin-a-screen` | `/reelbolt:pin-a-screen` | Pins content into a tracked screen, intent only, on a curved, reversed or held clip |
+| `render-and-fetch` | `/reelbolt:render-and-fetch` | Renders the revision you read and returns the short-lived film link |
 | `captions-and-subtitles` | `/reelbolt:captions-and-subtitles` | Burn-in, sidecar and translated subtitles through the `languages` recipe |
 | `voice-and-dubbing` | `/reelbolt:voice-and-dubbing` | Voices, the library, pronunciation, dubbing, and redoing one spoken line |
 | `music-and-sound` | `/reelbolt:music-and-sound` | The free sound library, placing a sound, music through a recipe, audio cleanup |

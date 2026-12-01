@@ -29,8 +29,17 @@ never helps. Only a few are transport-level errors (unknown tool, scope, admin t
 | `id_required`, `bad_id`, `one_id_only`, `too_many_ids` | an id argument is missing, malformed, or the tool takes exactly one | Fix the argument; ids look like `i3`, `l12`, `e4`, `x2`. |
 | `unknown_<word>`, `allowed` | a word is outside the closed set | Use one of `allowed`. |
 | `text_empty`, `text_refused`, `text_held` | a title or note was empty, refused by moderation, or held | Write real text; if refused, do not retry the same words. |
-| `action_cap` | 200 staged actions already | Ask the person to accept the set; start a new one. |
-| `violations: not_stageable_yet: <Tool>` | the tool exists but cannot stage yet | Say it is not available over MCP yet; use the editor or a workflow. Do not retry. |
+| `action_cap` | 200 staged actions or 200 ops already | Ask the person to accept the set; start a new one. |
+| `BASE_REVISION_REQUIRED` | an apply or ops call came without `baseRevision` | Read again and pass the revision you read (1 or more). |
+| `NO_OPS`, `UNKNOWN_OP`, `OPS_TOO_LARGE` | an ops batch is empty, names an op outside the closed 34, or is too big | Fix the batch; the whole call wrote nothing. |
+| `VALIDATOR_VIOLATION`, `DOCUMENT_INVALID`, `DOCUMENT_TOO_LARGE` | the edit would produce an invalid or oversized document | Read `violations` (path and message) and fix the edit; nothing was written. |
+| `OP_REFUSED` | one op could not apply (with the op and reason) | Fix that op; the document is unchanged. |
+| `CHANGE_SET_HAS_OPS` | a pending set already holds an edit-op batch | Accept or reject that set first; stage the next batch as its own set. |
+| `CHANGE_SET_BUSY` | another write staged to the set first | Re-read and retry; nothing was written twice. |
+| `CHANGE_SET_NOT_APPLIED`, `CHANGE_SET_ALREADY_UNDONE`, `UNDO_COVERS_OPS_ONLY`, `UNDO_UNAVAILABLE` | undo needs an accepted ops-only set with a stored undo | Undo only an accepted ops batch, once; a set that also holds staged actions is reverted as its own change. |
+| `revision_snapshot_missing`, `invalid_window` | `ListTimelineChanges` has no stored snapshot for that revision; or the read window is invalid | Drop `sinceRevision` (use the latest), or pass a valid frame/second window. |
+| `media_required`, `no_analysis`, `unknown_region`, `not_a_clip`, `not_analysed_media`, `unknown_media`, `analysis_unavailable`, `step_content`, `unknown_track` | an analysis or screen call: no media, no analysis yet, a region/track not in the analysis, a non-clip anchor, or a `Step` content reference | Run the analysis first, use an id the analysis lists, anchor on a clip, and use a file or rendered step result instead of `Step`. |
+| `transcript is not an analysis kind` | `GetMediaAnalysis` was asked for `transcript` | Use `ReadProjectTranscript` for words. |
 | `unknown_lane`, `lane_not_readable`, `lane_not_writable` | a lane word is wrong or not yours | Use a lane from `CheckTimeline`'s `writable`. |
 | `not_found`, `timeline_unreadable`, `no_timeline` | no such project/timeline, or none chosen | `ListProjects`, then pass the right `projectId`/`editTimelineId`. |
 | a `dropped` list | the document moved while your set was open, so the set was re-pinned | Re-read; a change whose target is gone was dropped. Restage what still applies. |
