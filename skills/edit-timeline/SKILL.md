@@ -65,7 +65,7 @@ nothing. For deeper cuts and the anchor catalogue use `GetMediaAnalysis` and
 Each call stages into the caller's one open change set for that timeline and answers
 `{ok, applied, dropped, revision}`. A staged change is **not in the film** until it is accepted.
 
-All sixteen staging tools work today:
+All seventeen staging tools work today:
 
 | Tool | Arguments |
 |---|---|
@@ -82,6 +82,7 @@ All sixteen staging tools work today:
 | `FollowSubject` | `subject` (the clip analysis track, `r1` or `g1`), `anchor` (the clip item), `reason?` |
 | `ApplyRegionEffect` | `region` (a segmentation track, `g1`), `anchor` (the clip item), `effect` (`blur`/`pixelate`/`highlight`/`spotlight`/`colorpop`/`outline`/`flash`/`glow`), `reason?` |
 | `PinScreen` | `region` (`r1`), `anchor` (the clip item), `content`, and its surface/matte/fit words — see `pin-a-screen` |
+| `ApplySilenceTrim` | `baseRevision`, `policy` (`mode` `Remove`/`Cap`/`Pad`/`Mute`, `minSilenceMs` 300, `padMs`, `maxGapMs`, `sides` `Both`/`Before`/`After`), `scope?` (`mediaRefs`) — stages the whole trim as one set; see `cut-from-footage` |
 | `AddNote` | `text`, `anchor?`, `reason?`, `to?`, `kind?`, `severity?` |
 | `ReviseItem` | `item` (a staged item key), `anchor?`, `intensity?`, `volume?`, `text?`, `reason?` |
 | `RemoveItem` | `item` (a staged item key), `reason?` |

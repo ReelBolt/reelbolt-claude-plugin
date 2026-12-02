@@ -21,8 +21,8 @@ billing is off it answers `{billingEnabled: false}` and nothing below spends any
   decide and ops tools (`ApplyTimelineChanges`, `RejectTimelineChanges`, `ApplyTimelineOps`,
   including `undo: true`) and every timeline **write** that stages a change (`KeepSpans`,
   `RemoveSpan`, `AddTitle`, `SetLook`, `PlaceSound`, `PlaceMusic`, `AddGraphicAsset`, `AddMove`,
-  `AddRamp`, `AddFlash`, `FollowSubject`, `ApplyRegionEffect`, `PinScreen`, `AddNote`,
-  `ReviseItem`, `RemoveItem`): no model call. A render that applies them is paid (below).
+  `AddRamp`, `AddFlash`, `FollowSubject`, `ApplyRegionEffect`, `PinScreen`, `ApplySilenceTrim`,
+  `AddNote`, `ReviseItem`, `RemoveItem`): no model call. A render that applies them is paid (below).
 - Project and file writes: `CreateProject`, `UpdateProject`, `WriteProjectFile`, `EditProjectFile`,
   `InsertProjectFileLines`, `DeleteProjectFile`, `BeginUpload`/`CompleteUpload` (storage quota
   applies, not credits).
@@ -87,7 +87,8 @@ figure. Quote the range in one line; say which item is the expensive one.
 
 - A run holds credits at the start, settles to the metered amount as steps finish, and returns the
   unused part at the end.
-- A platform failure (a provider outage, an internal error) is refunded.
+- A platform failure (a provider outage, an internal error) is refunded. A narration gap
+  (`NARRATION_LINE_NOT_PLACED` / `NARRATION_LINE_HAS_NO_FILE`) is one: the step is refunded.
 - A failure caused by what the user supplied (bad input, an impossible request), a cancellation, or
   running out of credits keeps what was consumed.
 - A step that produced nothing measurable is released.

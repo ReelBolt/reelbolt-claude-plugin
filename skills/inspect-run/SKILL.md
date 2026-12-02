@@ -89,6 +89,16 @@ turn an error string into a diagnosis the error does not support. `ListWorkflowE
 carries an `errorMessage` per run, so check there before drilling into the run. A previewed step
 output is truncated — say so rather than implying you read all of it.
 
+## Which renderer made the film
+
+A run's page shows **"This run used the previous renderer because …"** when the new renderer could
+not take it, with one of: its steps branch in a way the new renderer cannot follow; the promo is
+missing its scriptwriter or author; it has an editing room but no video compile; it cleans or
+enhances media beside the film, which the new renderer would drop; its recipe has a shape the new
+renderer does not cover yet; or the new renderer was not in use when it started. The MCP run detail
+does not carry the renderer today: if the person quotes that sentence, relay it and do not invent a
+renderer or a reason.
+
 ## Two things that surprise people
 
 - **A refusal is a result, not a failure.** An authority refusal, a plan-gate refusal, a rate-limit
@@ -98,5 +108,9 @@ output is truncated — say so rather than implying you read all of it.
   (each `applied` or `refused`, with why; `kind: "change"` re-made an item such as a narration
   line), and the next review's `previousAdjustmentRerun` says what that redo cost. The saved
   workflow is never changed; report the changes as this run's.
+- **A narration gap is our side.** `NARRATION_LINE_NOT_PLACED` and `NARRATION_LINE_HAS_NO_FILE`
+  both say nothing the customer changed needs fixing: the step is refunded, and the right answer is
+  to run it again — never to tell them to remove or change a part of their edit. See
+  `voice-and-dubbing`.
 - **Stay read-only while investigating.** The tools above write nothing (`LookAtOutput` costs a small model call but changes no data). Writing is a separate,
   explicitly confirmed flow — see the `author-workflow` skill.

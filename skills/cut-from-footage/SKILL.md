@@ -65,14 +65,24 @@ catalogue and the undo.
 ### Silences and gaps
 
 `GetMediaAnalysis` with `kind: "silences"` lists the measured silences; `kind: "gaps"` lists the
-transcript's spacing. `kind: "beats"` gives the beat grid (and its downbeats). To tighten:
+transcript's spacing. `kind: "beats"` gives the beat grid (and its downbeats).
 
-- remove a chosen silence with `deleteGap` (`trackId` + a frame inside the gap);
-- remove every interior gap on a track with `closeGaps` (`trackId`);
-- shorten a clip's edge with `trim`.
+`ApplySilenceTrim` is the planner the editor's silence control uses, as one call:
 
-The editor's Remove Silence button compiles the same ops; over MCP you choose the gaps and apply
-them. There is no separate "silence policy" word beyond these ops.
+- `baseRevision`: the revision you read; a different one is refused with the current one.
+- `policy`: `mode` `Remove` (ripple the picture), `Cap` (shorten a gap to `maxGapMs`), `Pad` (keep
+  `padMs` either side of speech and remove the middle) or `Mute` (silence the sound in place, no
+  picture ripple); `minSilenceMs` (default 300), `padMs`, `maxGapMs`, `sides` `Both`/`Before`/`After`.
+- `scope`: optional `{ mediaRefs: ["file:{guid}" or a file alias like f1] }`; omit for every source.
+
+It stages the whole trim as **one** change set and answers the gaps considered and touched, the
+seconds removed or muted, every gap left alone with a reason, and `revision` (`landsAtRevision` is
+what `ApplyTimelineChanges` will land). More than 20,000 gaps on one source or 50,000 across the
+request is refused with `TOO_MANY_GAPS`; accept the set with `ApplyTimelineChanges`. A pending set
+that already holds changes answers `CHANGE_SET_HAS_CHANGES`.
+
+For finer control, the editor's own ops are available in `ApplyTimelineOps`: `deleteGap`
+(`trackId` + a frame inside the gap), `closeGaps` (`trackId`) and `trim`.
 
 ## What a good cut looks like
 

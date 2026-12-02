@@ -95,8 +95,9 @@ how a ReelBolt feature works, or when a step's options are unclear; the step cat
 
 **The timeline works end to end over MCP:** create a blank timeline or one from a run
 (`CreateEditTimeline`, `CreateEditTimelineFromRun`), read it and the analysis
-(`ReadTimeline`, `GetMediaAnalysis`, `ReadProjectTranscript`), stage changes with the sixteen
-staging tools, apply the editor's own edit ops with an undo (`ApplyTimelineOps`), accept or reject
+(`ReadTimeline`, `GetMediaAnalysis`, `ReadProjectTranscript`), stage changes with the seventeen
+staging tools (including `ApplySilenceTrim` with its Remove/Cap/Pad/Mute policy), apply the editor's
+own edit ops with an undo (`ApplyTimelineOps`), accept or reject
 the change set (`ApplyTimelineChanges`, `RejectTimelineChanges`), attach items to anchors so a
 re-cut carries them (`snapping-points`), pin content into a tracked screen (`pin-a-screen`), and
 render and fetch the film (`RenderTimeline`, `GetTimelineRender`).

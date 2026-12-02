@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.9.1
+
+What changed for a customer or their agent since 0.9.0.
+
+### Added
+
+- **Silence trim on a timeline.** `ApplySilenceTrim` runs the same planner as the editor's silence
+  control as one call: `Remove` ripples the picture, `Cap` shortens a long gap, `Pad` keeps air
+  either side of speech, and `Mute` silences the sound in place without moving the picture. It names
+  the gaps it considers and touches, the seconds removed or muted, and every gap it leaves with a
+  reason; the whole trim is one change set to accept.
+
+### Changed
+
+- **Which renderer made the film.** A run's page says "This run used the previous renderer because …"
+  with one plain reason (a branch shape the new renderer cannot follow, a promo missing its
+  scriptwriter or author, an editing room with no video compile, media cleaned or enhanced beside the
+  film, an uncovered recipe, or the new renderer not in use when the run started). The MCP run
+  detail does not carry the renderer; the skill says to relay the sentence, never invent one.
+- **A narration gap is our side.** A whole-sources compile with a voice-over lays each spoken line
+  at its own output second from its project file. If a line's recording did not reach the film, the
+  run stops by name (`NARRATION_LINE_NOT_PLACED` or `NARRATION_LINE_HAS_NO_FILE`) and the message
+  says nothing the customer changed needs fixing; the step is refunded and the run is simply made
+  again. The generic "remove or change that part" advice no longer appears for a narration gap.
+- **`cut-from-footage`, `edit-timeline`, `voice-and-dubbing`, `inspect-run`, `what-it-costs` and
+  `when-something-refuses`** follow the silence-trim tool, the narration refusal sentences and the
+  renderer note. The inventory is the counted 132-tool catalogue (101 base + 31 timeline).
+
 ## 0.9.0
 
 The whole timeline lifecycle is now over MCP: create, read, stage, accept or reject, undo with the

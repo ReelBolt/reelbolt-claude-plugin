@@ -80,6 +80,23 @@ Voiceover step is not listed as changeable, the run cannot be edited this way; m
 - A line the run did not offer: `CHANGE_NOT_APPLIED`. Name a line `GetChangeOptions` listed.
 - Media consent for a hosted avatar voice: see `avatars-and-objects` and `consent-and-budget`.
 
+### Narration gaps are our side
+
+A whole-sources compile with a voice-over lays each spoken line at its own output second from the
+project file the Voiceover step registered, on the new renderer. If a line's recording did not reach
+the film, the run stops by name and the message says it is a gap on our side — **nothing the
+customer changed needs fixing**:
+
+- `NARRATION_LINE_NOT_PLACED`: "… narration line(s) of this edit could not be placed. This is a gap
+  on our side: nothing you changed needs fixing, and the film will be made from this line when it
+  is closed." Run it again; do not tell the person to remove or change a part.
+- `NARRATION_LINE_HAS_NO_FILE`: "A narration line of this film has no audio file in the project, so
+  the film cannot be made from it yet. Nothing you changed needs fixing; run it again."
+
+Both are platform failures: the step is refunded, and retrying is the right action. The same voice
+rule applies: a voice that may no longer be used fails `VOICE_CONSENT_MISSING` with "The voice a
+spoken line was made in may no longer be used … Speak the lines again with a voice you may use."
+
 ## Not available over MCP yet
 
 Cloning a voice, attesting consent, and editing a voice track directly on a timeline. Use the app's

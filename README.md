@@ -122,8 +122,9 @@ Broadly, it can:
   canvas, or running a paid picture tool.
 - **Create an edit timeline and stage changes on it** — a blank timeline or one from a run's step
   result; then the spoken lines, shots, quiet gaps and moments in the footage, keeping lines,
-  removing items, adding a title, setting the look, placing a sound and leaving a note. Changes are
-  staged for you to accept in the editor; nothing is written to the film by Claude Code.
+  removing items, trimming silence with a policy, adding a title, setting the look, placing a sound
+  and leaving a note. Changes are staged for you to accept in the editor; nothing is written to the
+  film by Claude Code.
 - **Work with voices and sound** — list and add library voices, save pronunciations, place a sound
   on a moment, and use the free sound library. Cloned voices and hosted audio cleanups stay in the
   app.
@@ -154,7 +155,7 @@ settings in the ReelBolt web app, then reconnect. Claude Code cannot turn it on 
 ## What stays in the app
 
 The timeline works end to end over MCP: create, read, stage, accept or reject, undo with the
-editor's own edit ops, attach to anchors, pin a screen, render and fetch. A few actions are
+editor's own edit ops, trim silence with a policy, attach to anchors, pin a screen, render and fetch. A few actions are
 deliberately the person's own, in the app:
 
 - **Scheduling or cancelling a social post.** It speaks in your name on a public channel, so it
@@ -203,21 +204,21 @@ the source of truth rather than this README. The names this plugin's skills use:
 `GetProjectChanges`, `SaveProjectVersion`, `RestoreProjectVersion`, `SearchMarketplaceRecipes`,
 `GetMarketplaceRecipe`, `CopyMarketplaceRecipe`.
 
-The **timeline** family is published alongside them, 30 tools in all: `CreateEditTimeline`,
+The **timeline** family is published alongside them, 31 tools in all: `CreateEditTimeline`,
 `CreateEditTimelineFromRun`, `ReadTimeline`, `DescribeTimelineItem`, `ListTimelineChanges`,
 `CheckTimeline`, `ApplyTimelineChanges`, `RejectTimelineChanges`, `ApplyTimelineOps`,
 `RenderTimeline`, `GetTimelineRender`, `GetMediaAnalysis`, `ReadProjectTranscript`, `KeepSpans`,
-`RemoveSpan`, `PlaceMusic`, `PlaceSound`, `AddTitle`, `AddGraphicAsset`, `PinScreen`, `SetLook`,
-`AddMove`, `FollowSubject`, `AddRamp`, `AddFlash`, `ApplyRegionEffect`, `ReviseItem`, `RemoveItem`,
-`AddNote`, and the metered `AskSpecialist`. These take an optional `editTimelineId` to pick one
-timeline of the project.
+`RemoveSpan`, `PlaceMusic`, `PlaceSound`, `AddTitle`, `AddGraphicAsset`, `PinScreen`,
+`ApplySilenceTrim`, `SetLook`, `AddMove`, `FollowSubject`, `AddRamp`, `AddFlash`,
+`ApplyRegionEffect`, `ReviseItem`, `RemoveItem`, `AddNote`, and the metered `AskSpecialist`. These
+take an optional `editTimelineId` to pick one timeline of the project.
 
 The tool set is the platform's, not one invented here, and `tools/list` from the server is the
-source of truth rather than this README. All sixteen timeline staging tools work today; accepting,
-rejecting, the editor's own edit ops with undo, the analysis reads, anchors, screen pins and
-render/fetch are published too. See `skills/edit-timeline/SKILL.md`,
-`skills/render-and-fetch/SKILL.md`, `skills/snapping-points/SKILL.md` and
-`skills/pin-a-screen/SKILL.md`.
+source of truth rather than this README. All seventeen timeline staging tools work today; accepting,
+rejecting, the editor's own edit ops with undo, silence trim, the analysis reads, anchors, screen
+pins and render/fetch are published too. See `skills/edit-timeline/SKILL.md`,
+`skills/cut-from-footage/SKILL.md`, `skills/render-and-fetch/SKILL.md`,
+`skills/snapping-points/SKILL.md` and `skills/pin-a-screen/SKILL.md`.
 
 Publishing is read-only over MCP: `ListSocialAccounts`, `ListScheduledPosts` and `GetPostPerformance`
 (a count that comes back null is "not available", never 0). There is no schedule or cancel tool in the
@@ -238,19 +239,19 @@ also accept an explicit `projectId` argument. See [`skills/inspect-run/SKILL.md`
 |---|---|---|
 | `start-here` | `/reelbolt:start-here` | The entry point: project, timeline, run and output explained; your first calls; which skill next |
 | `edit-timeline` | `/reelbolt:edit-timeline` | Creates or reads a timeline, stages changes, accepts or rejects the set, and applies the editor's ops with an undo |
-| `cut-from-footage` | `/reelbolt:cut-from-footage` | Cuts a recording down from its analysis, with lines and the editor's blade/trim/gap ops |
+| `cut-from-footage` | `/reelbolt:cut-from-footage` | Cuts a recording down from its analysis, with lines, the editor's blade/trim/gap ops and `ApplySilenceTrim` (Remove/Cap/Pad/Mute) |
 | `snapping-points` | `/reelbolt:snapping-points` | Reads the analysis anchors and attaches items so a re-cut carries them; unplaced anchors |
 | `pin-a-screen` | `/reelbolt:pin-a-screen` | Pins content into a tracked screen, intent only, on a curved, reversed or held clip |
 | `render-and-fetch` | `/reelbolt:render-and-fetch` | Renders the revision you read and returns the short-lived film link |
 | `captions-and-subtitles` | `/reelbolt:captions-and-subtitles` | Burn-in, sidecar and translated subtitles through the `languages` recipe |
-| `voice-and-dubbing` | `/reelbolt:voice-and-dubbing` | Voices, the library, pronunciation, dubbing, and redoing one spoken line |
+| `voice-and-dubbing` | `/reelbolt:voice-and-dubbing` | Voices, the library, pronunciation, dubbing, redoing one spoken line, and the narration-gap refusals that are our side |
 | `music-and-sound` | `/reelbolt:music-and-sound` | The free sound library, placing a sound, music through a recipe, audio cleanup |
 | `motion-graphics-and-overlays` | `/reelbolt:motion-graphics-and-overlays` | Titles, overlays, screen inserts, object effects, and the editor-only motion tools |
 | `avatars-and-objects` | `/reelbolt:avatars-and-objects` | Objects, not people; the object statement; library import; clips with avatars |
 | `pictures` | `/reelbolt:pictures` | The picture and thumbnail editor: layers, canvas, paid AI tools, designed graphics |
 | `author-workflow` | `/reelbolt:author-workflow` | Recipe first, then validate → confirm → save in one call; small patches and clones |
 | `run-and-watch` | `/reelbolt:run-and-watch` | Starts a run and waits without blocking or polling in a loop |
-| `inspect-run` | `/reelbolt:inspect-run` | Reads a project's workflows, one run's status or detail, its outputs and the credit balance |
+| `inspect-run` | `/reelbolt:inspect-run` | Reads a project's workflows, one run's status or detail, its outputs and the credit balance; relays the run page's renderer sentence and the narration-gap refusals |
 | `outputs-and-publishing` | `/reelbolt:outputs-and-publishing` | Output links, keeping a render, shapes, post text, social reads, versions |
 | `design-system` | `/reelbolt:design-system` | Reads the brand design system, saves a draft, decides pending changes |
 | `consent-and-budget` | `/reelbolt:consent-and-budget` | Footage-sharing consent, approvals, paid work, credits, limits and sign-in |
